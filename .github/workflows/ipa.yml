@@ -1,0 +1,39 @@
+name: Compilar IPA
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar o XcodeGen
+        run: brew install xcodegen
+
+      - name: Testes do CarroCore
+        run: swift test --package-path CarroCore
+
+      - name: Gerar o projeto Xcode
+        run: xcodegen generate
+
+      - name: Compilar a app (sem assinatura)
+        run: >
+          xcodebuild -project AppCarro.xcodeproj -scheme AppCarro
+          -sdk iphoneos -configuration Release -derivedDataPath build
+          CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+
+      - name: Montar o AppCarro.ipa
+        run: |
+          rm -rf Payload AppCarro.ipa
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/AppCarro.app Payload/
+          zip -qry AppCarro.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AppCarro-ipa
+          path: AppCarro.ipa
+          if-no-files-found: error

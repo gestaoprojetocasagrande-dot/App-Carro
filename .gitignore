@@ -1,0 +1,19 @@
+# Gerados pelo XcodeGen (o project.yml é a fonte)
+*.xcodeproj/
+AppCarro/Info.plist
+AppCarroWidgets/Info.plist
+
+# Xcode e Swift Package Manager
+build/
+DerivedData/
+xcuserdata/
+.build/
+.swiftpm/
+CarroCore/Package.resolved
+
+# IPA montado localmente
+Payload/
+*.ipa
+
+.DS_Store
+__pycache__/
