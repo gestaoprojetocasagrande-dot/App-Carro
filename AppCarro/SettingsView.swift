@@ -53,6 +53,13 @@ struct SettingsView: View {
                 } footer: {
                     Text("Com o carro a andar, a animação do motor só aparece a quem vai como passageiro. Na versão 2 este botão mostra a animação completa.")
                 }
+
+                Section("Créditos") {
+                    Text("Motor em 3D: «Animated Engine V8», de meeww (Sketchfab), com licença Creative Commons Atribuição 4.0.")
+                        .font(.footnote)
+                    Text("Sons reais (Freesound): «ferrari355underhood4», de enginemusic, e «Hot-Rod-AngryV8-supercharged», de Ears68, com licença Creative Commons Atribuição; os outros são do domínio público (CC0): jackthemurray, mharo, AndrewAlexander, Heigh-hoo e editboy23.")
+                        .font(.footnote)
+                }
             }
             .font(.title3)
             .navigationTitle("Definições")

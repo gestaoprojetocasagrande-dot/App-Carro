@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import AVFoundation
+import SceneKit
 import CarroCore
 
 /// Lugar do motor animado (v2). Se o bundle tiver `motor-<id>.mp4`, toca-o em loop à velocidade das rotações;
@@ -26,6 +27,17 @@ struct EngineView: View {
                         .animation(.easeOut(duration: 0.15), value: lifted)
                 }
             }
+        } else if let modelo = Bundle.main.url(forResource: "motor-3d", withExtension: "usdz") {
+            ZStack(alignment: .bottom) {
+                Motor3D(url: modelo, speed: videoRate)
+                Text("\(Int(rpm)) rpm")
+                    .font(.title2.monospacedDigit().bold())
+                    .padding(.horizontal, 16).padding(.vertical, 8)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .padding(.bottom, 8)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Motor em 3D a \(Int(rpm)) rpm")
         } else {
             Tachometer(rpm: rpm, redline: engine.redlineRPM)
         }
@@ -34,6 +46,39 @@ struct EngineView: View {
     /// Proporcional às rotações, entre 0,25× e 3×; parado com o motor desligado.
     private var videoRate: Double {
         rpm < 300 ? 0 : min(max(rpm / Self.videoRPM, 0.25), 3)
+    }
+}
+
+/// Motor em 3D (USDZ com as peças animadas): a animação anda à velocidade das rotações e roda-se com o dedo.
+struct Motor3D: UIViewRepresentable {
+    let url: URL
+    let speed: Double
+
+    func makeUIView(context: Context) -> SCNView {
+        let view = SCNView()
+        view.scene = try? SCNScene(url: url)
+        view.autoenablesDefaultLighting = true
+        view.allowsCameraControl = true
+        view.backgroundColor = .clear
+        view.rendersContinuously = true
+        view.scene?.rootNode.enumerateHierarchy { node, _ in
+            for key in node.animationKeys {
+                guard let player = node.animationPlayer(forKey: key) else { continue }
+                player.animation.repeatCount = .greatestFiniteMagnitude
+                player.play()
+            }
+        }
+        return view
+    }
+
+    func updateUIView(_ view: SCNView, context: Context) {
+        let target = CGFloat(speed)
+        view.scene?.rootNode.enumerateHierarchy { node, _ in
+            for key in node.animationKeys {
+                guard let player = node.animationPlayer(forKey: key), abs(player.speed - target) > 0.02 else { continue }
+                player.speed = target
+            }
+        }
     }
 }
 
